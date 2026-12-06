@@ -1,6 +1,4 @@
-(
-echo fastapi
-echo uvicorn
-echo python-multipart
-echo pdf2docx
-) > requirements.txt
+fastapi
+uvicorn
+python-multipart
+pdf2docx
