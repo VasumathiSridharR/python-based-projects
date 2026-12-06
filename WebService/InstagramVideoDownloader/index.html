@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReelVault — Instagram Video Downloader</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --input-bg: #0c111b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --ig-orange: #f58529;
+      --ig-pink: #dd2a7b;
+      --ig-purple: #8134af;
+      --ok: #22c55e;
+      --err: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(245, 133, 41, 0.12), transparent 35%),
+        radial-gradient(circle at 80% 15%, rgba(221, 42, 123, 0.14), transparent 38%),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 580px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-grad {
+      background: linear-gradient(90deg, var(--ig-orange), var(--ig-pink), var(--ig-purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 7px;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    input[type="url"], select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="url"]:focus, select:focus {
+      border-color: var(--ig-pink);
+    }
+
+    .res-group {
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 11px 14px;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 0.88rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #273549;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      color: #ffffff;
+      font-size: 1rem;
+      background: linear-gradient(90deg, var(--ig-orange), var(--ig-pink), var(--ig-purple));
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .status-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .video-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      min-height: 20px;
+      word-break: break-word;
+    }
+
+    .progress-bar {
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--input-bg);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ig-orange), var(--ig-pink), var(--ig-purple));
+      transition: width 0.2s ease;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .status-msg.ok { color: var(--ok); }
+    .status-msg.err { color: var(--err); }
+
+    .save-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .save-link:hover {
+      background: rgba(34, 197, 94, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <h1><span class="brand-grad">ReelVault</span> Video Downloader</h1>
+      <p>Enter an Instagram Reel or post link, choose a resolution, and download.</p>
+    </header>
+
+    <main class="card">
+      <label for="urlInput">Instagram Link</label>
+      <div class="url-row">
+        <input
+          id="urlInput"
+          type="url"
+          placeholder="https://www.instagram.com/reel/..."
+          autocomplete="off"
+        />
+        <button id="fetchBtn" type="button" class="btn-secondary">Check Quality</button>
+      </div>
+
+      <div class="res-group">
+        <label for="resSelect">Resolution</label>
+        <select id="resSelect">
+          <option value="best" selected>Best Available</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+        </select>
+      </div>
+
+      <button id="downloadBtn" type="button" class="btn-primary">Download Video</button>
+
+      <div class="status-box" aria-live="polite">
+        <div id="titleBox" class="video-title"></div>
+        <div class="progress-bar">
+          <div id="progressBar" class="progress-fill"></div>
+        </div>
+        <div id="statusBox" class="status-msg">Ready.</div>
+        <div id="fileLinkBox"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const urlInput = document.getElementById("urlInput");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const resSelect = document.getElementById("resSelect");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const titleBox = document.getElementById("titleBox");
+    const progressBar = document.getElementById("progressBar");
+    const statusBox = document.getElementById("statusBox");
+    const fileLinkBox = document.getElementById("fileLinkBox");
+
+    let pollTimer = null;
+
+    function setStatus(msg, type = "") {
+      statusBox.textContent = msg;
+      statusBox.className = `status-msg ${type}`.trim();
+    }
+
+    fetchBtn.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        setStatus("Please enter an Instagram link.", "err");
+        return;
+      }
+
+      fetchBtn.disabled = true;
+      downloadBtn.disabled = true;
+      setStatus("Checking available resolutions...");
+      fileLinkBox.innerHTML = "";
+
+      try {
+        const res = await fetch("/api/formats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not check video.");
+
+        titleBox.textContent = data.title || "Instagram Video";
+        resSelect.innerHTML = `<option value="best">Best Available</option>`;
+        for (const h of data.heights || []) {
+          const opt = document.createElement("option");
+          opt.value = String(h);
+          opt.textContent = `${h}p`;
+          resSelect.appendChild(opt);
+        }
+        setStatus("Resolutions updated.", "ok");
+      } catch (err) {
+        setStatus(err.message, "err");
+      } finally {
+        fetchBtn.disabled = false;
+        downloadBtn.disabled = false;
+      }
+    });
+
+    downloadBtn.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        setStatus("Please enter an Instagram link.", "err");
+        return;
+      }
+
+      clearInterval(pollTimer);
+      progressBar.style.width = "0%";
+      fileLinkBox.innerHTML = "";
+      downloadBtn.disabled = true;
+      fetchBtn.disabled = true;
+      setStatus("Starting download...");
+
+      try {
+        const res = await fetch("/api/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            mode: "video",
+            resolution: resSelect.value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not start download.");
+
+        pollJob(data.job_id);
+      } catch (err) {
+        setStatus(err.message, "err");
+        downloadBtn.disabled = false;
+        fetchBtn.disabled = false;
+      }
+    });
+
+    function pollJob(jobId) {
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/status/${jobId}`);
+          const job = await res.json();
+          if (!res.ok) throw new Error(job.error || "Could not check progress.");
+
+          progressBar.style.width = `${job.progress || 0}%`;
+          setStatus(
+            job.message || "Downloading...",
+            job.status === "error" ? "err" : job.status === "done" ? "ok" : ""
+          );
+
+          if (job.status === "done" || job.status === "error") {
+            clearInterval(pollTimer);
+            downloadBtn.disabled = false;
+            fetchBtn.disabled = false;
+
+            if (job.status === "done" && job.filename) {
+              fileLinkBox.innerHTML = `<a class="save-link" href="/files/${encodeURIComponent(job.filename)}" download>Save Video</a>`;
+            }
+          }
+        } catch (err) {
+          clearInterval(pollTimer);
+          setStatus(err.message, "err");
+          downloadBtn.disabled = false;
+          fetchBtn.disabled = false;
+        }
+      }, 700);
+    }
+  </script>
+</body>
+</html>
